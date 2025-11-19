@@ -1,4 +1,4 @@
-### Coordinated location selection
+## Coordinated location selection
 
 - Equitable accessibility versus cost efficiency.
 - Constraints: facility size, bandwidths, maximum allowed travel time.
@@ -7,7 +7,7 @@
   - Locations that meet a set of criteria are in the zone (restricted intervention variant)
   - Free market variant
 
-#### Policy options
+## Policy options
 
 1. Guaranteed availability: each client location $i$ must have at least one available service provider $j$ with $t_{ij} \leq t_{set}$.
 2. Zoned availability: availability is guaranteed only for clients within designated zones:  
@@ -19,30 +19,28 @@ Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respecti
 
 ### Economies of scale: demand constraints
 
-#### Economies of scale: demand constraints
-
-Sets and indices  
+#### Sets and indices  
 - Clients: $i \in \mathcal{I}$ with $|\mathcal{I}| \approx 10^6$  
 - Candidate facilities: $j \in \mathcal{J}$ with $|\mathcal{J}| \approx 10^6$, choose $p \approx 10^3$
 
-Decision variables  
+#### Decision variables  
 - Open decision: $y_j \in \{0,1\}$  
 - Assigned demand flow: $x_{ij} \ge 0$  
 - Facility load: $S_j := \sum_i x_{ij}$
 
-Demand  
+#### Demand  
 - Demand at client location $i$: $Q_i \ge 0$  
 - For each client $i$: $\sum_j x_{ij} = Q_i$  
 - If $y_j = 0$, then $x_{ij} = 0$
 
-Costs  
+#### Costs  
 - Unit service cost: $c_x$  
 - Minimum facility cost: $c_0$  
 - Facility cost when $y_j = 1$: $c_j := c_x \cdot S_j$, but at least $c_0$  
 - Minimum optimal demand: $Q_{opt} := c_0 / c_x$  
 - Total cost: $\sum_j [ y_j \cdot c_j ]$
 
-Travel and suitability  
+#### Travel and suitability  
 - Potential travel cost: $c_{ij} = f(t_{ij})$, e.g. $f(t)=t$ or $f(t)=t^2$  
 - Aggregate demand cost term: $C_{tot} := c_x \cdot \sum_j S_j$  
   - reformulate with costs of scale inefficiency:  $C_{si} = \sum_j [ S_j \le Q_{opt} ] \cdot c_x \cdot (Q_{opt} - S_j) \cdot y_j$
@@ -51,11 +49,33 @@ Travel and suitability
 - Acceptable travel time: $t_{set}$  
 - Hard cutoff: $t_{max}$
 
-Assignment rule  
+### Assignment rule  
 - Demand allocation for client $i$ to facility $j$:  
   $x_{ij} := A_i \cdot B_j \cdot y_j \cdot s_{ij} \cdot e^{-\beta t_{ij}}$  
 - $A_i$ is set to constrain the demand $Q_i$ of client location $i$.
 - $s_{ij}$ is the suitability of facility location $j$ for client location $i$, i.e. $s_{ij} = 0$ when $t_{ij} \le t_{max}$
 - $B_j$ is an optional damping factor  
 - $\beta > 0$ governs how strongly clients prefer nearby facilities
+
+## Optimisation problem formulation
+
+Given $t_{ij}$, $c_{ij}$, $s_{ij}$, $Q_{opt}$, $c_j$, $\beta$, $t_{max}$, $t_{set}$, $Z_i$
+
+Define  
+$m_{ij} := s_{ij} \cdot e^{-\beta t_{ij}} \cdot (t_{ij} \le t_{max}) \cdot (t_{ij} \cdot Z_i \le t_{set})$
+
+Objective  
+min over $y_j \in \{0,1\}$ and $x_{ij} \ge 0$:  
+$\sum_{ij} c_{ij} x_{ij} + \sum_j (S_j < Q_{opt}) \cdot c_x \cdot (Q_{opt} - S_j) \cdot y_j$
+
+Subject to
+
+- $x_{ij} := A_i \cdot y_j \cdot m_{ij}$
+- $\forall i \quad \sum_j x_{ij} = Q_i$ ⇒ $A_i = Q_i / \sum_j [ y_j \cdot m_{ij} ]$
+- $\forall j$ with $y_j \neq 0$: $S_j = \sum_i x_{ij}$
+- If $y_j = 0$ then $x_{ij} = 0$ and $S_j = 0$
+
+Notes  
+- $y_j \cdot m_{ij}$ is non-zero only for a limited number of $j$ for each $i$ in low-demand areas, motivating a sparse representation.  
+- If for some $i$ all facilities with $y_j = 1$ have $t_{ij} > t_{max}$, add a ghost facility $g$ with $t_{ig} = t_{max}$ and $c_{ig}$ prohibitive.
 
