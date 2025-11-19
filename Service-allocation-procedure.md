@@ -17,3 +17,44 @@
 
 Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respectively.
 
+### Economies of scale: demand constraints
+
+#### Economies of scale: demand constraints
+
+Sets and indices  
+- Clients: $i \in \mathcal{I}$ with $|\mathcal{I}| \approx 10^6$  
+- Candidate facilities: $j \in \mathcal{J}$ with $|\mathcal{J}| \approx 10^6$, choose $p \approx 10^3$
+
+Decision variables  
+- Open decision: $y_j \in \{0,1\}$  
+- Assigned demand flow: $x_{ij} \ge 0$  
+- Facility load: $S_j := \sum_i x_{ij}$
+
+Demand  
+- Demand at client location $i$: $Q_i \ge 0$  
+- For each client $i$: $\sum_j x_{ij} = Q_i$  
+- If $y_j = 0$, then $x_{ij} = 0$
+
+Costs  
+- Unit service cost: $c_x$  
+- Minimum facility cost: $c_0$  
+- Facility cost when $y_j = 1$: $c_j := c_x \cdot S_j$, but at least $c_0$  
+- Minimum optimal demand: $Q_{opt} := c_0 / c_x$  
+- Total cost: $\sum_j y_j \cdot c_j$
+
+Travel and suitability  
+- Potential travel cost: $c_{ij} = f(t_{ij})$, e.g. $f(t)=t$ or $f(t)=t^2$  
+- Aggregate demand cost term: $C_{tot} := c_x \cdot \sum_j S_j$  
+  - reformulate with costs of scale inefficiency:  $C_{si} = \sum_j S_j \le Q_{opt} \cdot c_x \cdot (Q_{opt} - S_j) \cdot y_j$
+- Suitability $s_{ij}$; $s_{ij} = 0$ if $t_{ij} > t_{max}$  
+- Travel times: $t_{ij}$  
+- Acceptable travel time: $t_{set}$  
+- Hard cutoff: $t_{max}$
+
+Assignment rule  
+- Demand allocation for client $i$ to facility $j$:  
+  $x_{ij} := A_i \cdot B_j \cdot y_j \cdot s_{ij} \cdot e^{-\beta t_{ij}}$  
+- $A_i$ normalises to satisfy $Q_i$  
+- $B_j$ is an optional damping factor  
+- $\beta > 0$ governs how strongly clients prefer nearby facilities
+
