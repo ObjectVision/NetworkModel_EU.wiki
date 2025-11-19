@@ -61,10 +61,10 @@ Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respecti
 
 Given $t_{ij}$, $c_{ij}$, $s_{ij}$, $Q_{opt}$, $c_j$, $\beta$, $t_{max}$, $t_{set}$, $Z_i$
 
-Define  
+### Define  
 $m_{ij} := s_{ij} \cdot e^{-\beta t_{ij}} \cdot (t_{ij} \le t_{max}) \cdot (t_{ij} \cdot Z_i \le t_{set})$
 
-Objective  
+### Objective  
 min over $y_j \in \{0,1\}$ and $x_{ij} \ge 0$:  
 $\sum_{ij} c_{ij} x_{ij} + \sum_j (S_j < Q_{opt}) \cdot c_x \cdot (Q_{opt} - S_j) \cdot y_j$
 
