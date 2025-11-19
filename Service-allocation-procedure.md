@@ -44,7 +44,7 @@ Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respecti
 - Potential travel cost: $c_{ij} = f(t_{ij})$, e.g. $f(t)=t$ or $f(t)=t^2$  
 - Aggregate demand cost term: $C_{tot} := c_x \cdot \sum_j S_j$  
   - reformulate with costs of scale inefficiency:  $C_{si} = \sum_j [ S_j \le Q_{opt} ] \cdot c_x \cdot (Q_{opt} - S_j) \cdot y_j$
-- Suitability $s_{ij}$; $s_{ij} = 0$ if $t_{ij} > t_{max}$  
+- Suitability of facility location $j$ for client location $i$ $s_{ij}$; $s_{ij} = 0$ if $t_{ij} > t_{set}$ inside the service zone, i.e $Z_i = 0$ or  $t_{ij} > t_{max}$ outside the service zone.
 - Travel time: $t_{ij}$  
 - Acceptable travel time: $t_{set}$  
 - Hard cutoff: $t_{max}$
@@ -53,11 +53,10 @@ Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respecti
 - Demand allocation for client $i$ to facility $j$:  
   $x_{ij} := A_i \cdot B_j \cdot y_j \cdot s_{ij} \cdot e^{-\beta t_{ij}}$  
 - $A_i$ is set to constrain the demand $Q_i$ of client location $i$.
-- $s_{ij}$ is the suitability of facility location $j$ for client location $i$, i.e. $s_{ij} = 0$ when $t_{ij} \le t_{max}$
 - $B_j$ is an optional damping factor  
 - $\beta > 0$ governs how strongly clients prefer nearby facilities
 
-## Optimisation problem formulation
+## Optimisation problem as MILP
 
 Given $t_{ij}$, $c_{ij}$, $s_{ij}$, $Q_{opt}$, $c_j$, $\beta$, $t_{max}$, $t_{set}$, $Z_i$
 
