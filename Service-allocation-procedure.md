@@ -40,6 +40,7 @@ Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respecti
 - Minimum optimal demand: $Q_{opt} := c_0 / c_Q$  
 - Total costs: $t_{tot} = \sum_j [ y_j \cdot c_j ]$
 - After removal of fixed provision costs $\sum C_Q \cdot x_{ij}$, the scale inefficiency costs remain $C_{si} = c_Q \cdot \min(Q_{opt} - S_j, 0)$
+<img width="1032" height="675" alt="image" src="https://github.com/user-attachments/assets/0999c3aa-0599-4c39-9e70-b6b654625b39" />
 
 #### Travel and suitability  
 - Potential travel cost: $c_{ij} = f(t_{ij})$, e.g. $f(t)=t$ or $f(t)=t^2$  
