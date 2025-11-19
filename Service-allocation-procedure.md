@@ -34,16 +34,19 @@ Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respecti
 - If $y_j = 0$, then $x_{ij} = 0$
 
 #### Costs  
-- Unit service cost: $c_x$  
+- Unit service cost: $c_Q$  
 - Minimum facility cost: $c_0$  
-- Facility cost when $y_j = 1$: $c_j := c_x \cdot S_j$, but at least $c_0$  
-- Minimum optimal demand: $Q_{opt} := c_0 / c_x$  
-- Total cost: $\sum_j [ y_j \cdot c_j ]$
+- Facility cost when $y_j = 1$: $c_j := c_Q \cdot S_j$, but at least $c_0$  
+- Minimum optimal demand: $Q_{opt} := c_0 / c_Q$  
+- Total costs: $t_{tot} = \sum_j [ y_j \cdot c_j ]$
+- After removal of fixed provision costs $\sum C_Q \cdot x_{ij}$, the scale inefficiency costs remain $C_{si} = c_Q \cdot \min(Q_{opt} - S_j, 0)$
 
 #### Travel and suitability  
 - Potential travel cost: $c_{ij} = f(t_{ij})$, e.g. $f(t)=t$ or $f(t)=t^2$  
-- Aggregate demand cost term: $C_{tot} := c_x \cdot \sum_j S_j$  
-  - reformulate with costs of scale inefficiency:  $C_{si} = \sum_j [ S_j \le Q_{opt} ] \cdot c_x \cdot (Q_{opt} - S_j) \cdot y_j$
+- Aggregate demand cost term: $C_{tot} := \sum_j c_j = \sum_j $  
+  - split up total demand related costs and costs of scale inefficiency:  $c_{tot} = c_{mar} + c_{si}$
+  - $c_{mar} := c_Q \cdot \sum_j S_j$
+  - $c_{si} = \sum_j [ S_j \le Q_{opt} ] \cdot c_Q \cdot (Q_{opt} - S_j) \cdot y_j$
 - Suitability of facility location $j$ for client location $i$ $s_{ij}$; 
   - $s_{ij} = 0$ if $t_{ij} > t_{set}$ inside the service zone, i.e $Z_i = 0$ or  $t_{ij} > t_{max}$ outside the service zone.
 - Travel time: $t_{ij}$  
