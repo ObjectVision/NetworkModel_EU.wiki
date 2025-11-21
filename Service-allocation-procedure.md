@@ -56,8 +56,7 @@ Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respecti
 - Hard cutoff: $t_{max}$
 
 ### Assignment rule  
-- Demand allocation for client $i$ to facility $j$:  
-  $x_{ij} := A_i \cdot B_j \cdot y_j \cdot s_{ij} \cdot e^{-\beta t_{ij}}$  
+- Demand allocation for client $i$ to facility $j$: $$x_{ij} := A_i \cdot B_j \cdot y_j \cdot s_{ij} \cdot e^{-\beta t_{ij}}$$
 - $A_i$ is set to constrain the demand $Q_i$ of client location $i$.
 - $B_j$ is an optional damping factor  
 - $\beta > 0$ governs how strongly clients prefer nearby facilities
@@ -67,24 +66,31 @@ Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respecti
 Given $t_{ij}$, $c_{ij}$, $s_{ij}$, $Q_{opt}$, $c_j$, $\beta$, $t_{max}$, $t_{set}$
 
 ### Define  
-$m_{ij} := s_{ij} \cdot e^{-\beta t_{ij}} $
+
+$$m_{ij} := s_{ij} \cdot e^{-\beta t_{ij}}$$
 
 ### Objective  
+
 min over $y_j \in \{0,1\}$ and $x_{ij} \ge 0$:  
-$\sum_{ij} c_{ij} x_{ij} + \sum_j (S_j < Q_{opt}) \cdot c_x \cdot (Q_{opt} - S_j) \cdot y_j$
+
+$$\sum_{ij} c_{ij} x_{ij} + \sum_j (S_j < Q_{opt}) \cdot c_x \cdot (Q_{opt} - S_j) \cdot y_j$$
 
 ### Constraints
 
 1. Demand satisfaction
+
 $$\sum_j x_{ij} = Q_i \quad ⇒ \quad A_i = \frac{Q_i}{\sum_j [ y_j \cdot m_{ij} ]} \\qquad \forall i$$
 
 2. Assignment
+
 $$x_{ij} := A_i \cdot y_j \cdot m_{ij}$$
 
 3. Assignment only to open locations
+
 $$x_ij \le Q_i \cdot s_{ij} \cdot y_i \qquad \forall i, \forall j$$
 
 4. Facility load 
+
 $$S_j = \sum_i x_{ij} \qquad \forall j$$
 
 
