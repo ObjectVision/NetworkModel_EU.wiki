@@ -76,13 +76,13 @@ $\sum_{ij} c_{ij} x_{ij} + \sum_j (S_j < Q_{opt}) \cdot c_x \cdot (Q_{opt} - S_j
 ### Constraints
 
 1. Demand satisfaction
-$$ \sum_j x_{ij} = Q_i \quat ⇒ \quat A_i = Q_i / \sum_j [ y_j \cdot m_{ij} ] \\qquat \forall i$$
+$$\sum_j x_{ij} = Q_i \quad ⇒ \quad A_i = \frac{Q_i}{\sum_j [ y_j \cdot m_{ij} ]} \\qquad \forall i$$
 
 2. Assignment
 $$x_{ij} := A_i \cdot y_j \cdot m_{ij}$$
 
 3. Assignment only to open locations
-$$x_ij \le Q_i \cdot s_{ij} \cdot y_i \qquat \forall i, \forall j$$
+$$x_ij \le Q_i \cdot s_{ij} \cdot y_i \qquad \forall i, \forall j$$
 
 4. Facility load 
 $$S_j = \sum_i x_{ij} \qquad \forall j$$
