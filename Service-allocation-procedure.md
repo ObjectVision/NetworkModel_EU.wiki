@@ -46,7 +46,7 @@ Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respecti
 #### Travel and suitability  
 - Potential travel cost: $c_{ij} = f(t_{ij})$, e.g. $f(t)=t$ or $f(t)=t^2$  
 - Aggregate demand cost term: $C_{tot} := \sum_j c_j = \sum_j $  
-  - split up total demand related costs and costs of scale inefficiency:  $c_{tot} = c_{mar} + c_{si}$
+  - split up total demand-related costs and costs of scale inefficiency:  $c_{tot} = c_{mar} + c_{si}$
   - $c_{mar} := c_Q \cdot \sum_j S_j$
   - $c_{si} = \sum_j [ S_j \le Q_{opt} ] \cdot c_Q \cdot (Q_{opt} - S_j) \cdot y_j$
 - Suitability of facility location $j$ for client location $i$ $s_{ij}$; 
