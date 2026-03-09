@@ -6,11 +6,11 @@ See https://julialang.org/downloads/
 
 Open and CMD box and type
 
-   winget install --name Julia --id 9NJNWW8PVKMN -e -s msstore
+    winget install --name Julia --id 9NJNWW8PVKMN -e -s msstore
 
 Then start julia
 
-   julia
+    julia
 
 and type after the Julia> prompt:
 
@@ -20,7 +20,7 @@ and type after the Julia> prompt:
 
 Then exit Julia with Ctrl-D and start a julia program file
 
-   julia mip_ext.jl
+    julia mip_ext.jl
 
 
 
