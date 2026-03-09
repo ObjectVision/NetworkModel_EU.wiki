@@ -20,7 +20,7 @@ and type after the Julia> prompt:
 
 Then exit Julia with Ctrl-D and start a julia program file
 
-    julia mip_ext.jl
+    julia mip.jl
 
 
 
