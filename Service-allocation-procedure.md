@@ -1,100 +1,188 @@
-## Coordinated location selection
+# Service Allocation
 
-- Equitable accessibility versus cost efficiency.
-- Constraints: facility size, bandwidths, maximum allowed travel time.
-- Define zones in which a facility needs to be at least within x minutes, even if this is inefficient; then apply three variants:
-  - Everything is in the zone (full equity variant)
-  - Locations that meet a set of criteria are in the zone (restricted intervention variant)
-  - Free market variant
+## Overview
 
-## Policy options
+The service allocation module determines which facilities (e.g. schools) to keep open and how clients (population grid cells) are assigned to them, balancing travel costs against scale inefficiency. The workflow is split between two environments:
 
-1. Guaranteed availability: each client location $i$ must have at least one available service provider $j$ with $t_{ij} \leq t_{set}$.
-2. Zoned availability: availability is guaranteed only for clients within designated zones:  
-   - Let $Z_i = 1$ indicate that client $i$ lies within a protected zone.  
-   - For all such $i$, there must exist a provider $j$ with $t_{ij} \leq t_{zone}$.
-3. No-promises rule: service providers may choose not to serve sparsely populated areas. A provider $j$ may only open if it can supply at least $Q_{opt}$ demand within acceptable travel time $t_{max}: for each $y_j = 1$ $\sum_{i} x_{ij} \ge Q_{opt}$.
+1. **GeoDMS** (`Analyses.dms`): computes the origin–destination (OD) matrix and exports input data to Arrow files.
+2. **Julia**: reads those Arrow files, solves the facility location and assignment problem, and writes results back to an Arrow file for use in GeoDMS.
 
-Note that 1 and 3 are special cases of 2 with $t_{zone} = \inf$ or $0$, respectively.
+```
+GeoDMS (Analyses.dms)
+  └─▶ {country}_od.arrow    (OD pairs: client, facility, t_ij, d_ij)
+  └─▶ {country}_i.arrow     (clients: id, population)
+  └─▶ {country}_j.arrow     (facilities: id)
+        │
+        ▼
+Julia (one of the solvers below)
+        │
+        ▼
+  {country}_j_greedy.arrow  (facilities: id, open)
+  or
+  {country}_j_mip.arrow
+        │
+        ▼
+GeoDMS (Analyses.dms)
+  └─▶ FacilityRemainsOpen, Openness, accessibility outputs
+```
 
-### Economies of scale: demand constraints
+---
 
-#### Sets and indices  
-- Clients: $i \in \mathcal{I}$ with $|\mathcal{I}| \approx 10^6$  
-- Candidate facilities: $j \in \mathcal{J}$ with $|\mathcal{J}| \approx 10^6$, choose $p \approx 10^3$
+## Problem formulation
 
-#### Decision variables  
-- Open decision: $y_j \in \{0,1\}$  
-- Assigned demand flow: $x_{ij} \ge 0$  
-- Facility load: $S_j := \sum_i x_{ij}$
+### Sets and indices
+- Clients: $i \in \mathcal{I}$ — population grid cells with demand $Q_i \ge 0$
+- Candidate facilities: $j \in \mathcal{J}$ — school locations
 
-#### Demand  
-- Demand at client location $i$: $Q_i \ge 0$  
-- For each client $i$: $\sum_j x_{ij} = Q_i$  
-- If $y_j = 0$, then $x_{ij} = 0$
+### Decision variables
+- Open decision: $x_j \in \{0,1\}$
+- Demand flow: $y_{ij} \ge 0$, fraction of client $i$ assigned to facility $j$
+- Facility load: $S_j := \sum_i y_{ij} \cdot Q_i$
 
-#### Costs  
-- Unit service cost: $c_Q$  
-- Minimum facility cost: $c_0$  
-- Facility cost when $y_j = 1$: $c_j := c_Q \cdot S_j$, but at least $c_0$  
-- Minimum optimal demand: $Q_{opt} := c_0 / c_Q$  
-- Total costs: $t_{tot} = \sum_j [ y_j \cdot c_j ]$
-- After removal of fixed provision costs $\sum C_Q \cdot x_{ij}$, the scale inefficiency costs remain $C_{si} = c_Q \cdot \min(Q_{opt} - S_j, 0)$
-<img width="1032" height="675" alt="image" src="https://github.com/user-attachments/assets/0999c3aa-0599-4c39-9e70-b6b654625b39" />
-<img width="807" height="503" alt="image" src="https://github.com/user-attachments/assets/a2a9b20f-bc83-4296-b2a5-dfe00514510f" />
+### Objective
 
-#### Travel and suitability  
-- Potential travel cost: $c_{ij} = f(t_{ij})$, e.g. $f(t)=t$ or $f(t)=t^2$  
-- Aggregate demand cost term: $C_{tot} := \sum_j c_j = \sum_j $  
-  - split up total demand-related costs and costs of scale inefficiency:  $c_{tot} = c_{mar} + c_{si}$
-  - $c_{mar} := c_Q \cdot \sum_j S_j$
-  - $c_{si} = \sum_j [ S_j \le Q_{opt} ] \cdot c_Q \cdot (Q_{opt} - S_j) \cdot y_j$
-- Suitability of facility location $j$ for client location $i$ $s_{ij}$; 
-  - $s_{ij} = 0$ if $t_{ij} > t_{set}$ inside the service zone, i.e $Z_i = 0$ or  $t_{ij} > t_{max}$ outside the service zone.
-- Travel time: $t_{ij}$  
-- Acceptable travel time: $t_{set}$  
-- Hard cutoff: $t_{max}$
+Minimise total travel cost plus a scale-inefficiency penalty for under-enrolled facilities:
 
-### Assignment rule  
-- Demand allocation for client $i$ to facility $j$: $$x_{ij} := A_i \cdot B_j \cdot y_j \cdot s_{ij} \cdot e^{-\beta t_{ij}}$$
-- $A_i$ is set to constrain the demand $Q_i$ of client location $i$.
-- $B_j$ is an optional damping factor  
-- $\beta > 0$ governs how strongly clients prefer nearby facilities
+$$\min \sum_{ij} t_{ij} \cdot Q_i \cdot y_{ij} + \lambda \sum_j \max(Q_{\min} - S_j,\; 0)$$
 
-## Optimisation problem as MILP
-
-Given $t_{ij}$, $c_{ij}$, $s_{ij}$, $Q_{opt}$, $c_j$, $\beta$, $t_{max}$, $t_{set}$
-
-### Define  
-
-$$m_{ij} := s_{ij} \cdot e^{-\beta t_{ij}}$$
-
-### Objective  
-
-min over $y_j \in \{0,1\}$ and $x_{ij} \ge 0$:  
-
-$$\sum_{ij} c_{ij} x_{ij} + \sum_j (S_j < Q_{opt}) \cdot c_x \cdot (Q_{opt} - S_j) \cdot y_j$$
+where $\lambda$ is a penalty weight (see [Parameters](#parameters) below).
 
 ### Constraints
 
-1. Demand satisfaction
+1. Each client is fully assigned: $\sum_j y_{ij} = 1 \quad \forall i$
+2. Assignment only to open facilities: $y_{ij} \le x_j \quad \forall i,j$
+3. Deficit definition: $\text{deficit}_j \ge Q_{\min} \cdot x_j - S_j \quad \forall j$
 
-$$\sum_j x_{ij} = Q_i \quad ⇒ \quad A_i = \frac{Q_i}{\sum_j [ y_j \cdot m_{ij} ]} \\qquad \forall i$$
+### Parameters
 
-2. Assignment
+| Symbol | Variable in code | Description |
+|---|---|---|
+| $Q_{\min}$ | `min_students` | Minimum viable enrolment per facility (default: 100) |
+| $\lambda$ | `λ` | Penalty per unit of under-enrolment; derived as `facility_cost / (min_students / 2)` |
+| `facility_cost` | — | Estimated annual operating cost per facility: `2 * total_travel_time * 200 / M` |
+| `flag` | `flag` | Set to 1 to activate the penalty term, 0 to ignore it |
 
-$$x_{ij} := A_i \cdot y_j \cdot m_{ij}$$
+---
 
-3. Assignment only to open locations
+## GeoDMS component: OD matrix generation (`Analyses.dms`)
 
-$$x_ij \le Q_i \cdot s_{ij} \cdot y_i \qquad \forall i, \forall j$$
+The `AllocateKidsToSchools` unit in `Analyses.dms` computes OD pairs using a network impedance matrix. Key outputs per OD pair:
 
-4. Facility load 
+| Field | Description |
+|---|---|
+| `client_rel` | Index of origin grid cell |
+| `facility_rel` | Index of destination facility |
+| `t_ij` | Travel time (seconds) along the shortest path |
+| `d_ij` | Distance (km) |
+| `travelcost_ij` | Monetary travel cost |
+| `Deterrence_ij` | Distance-decay weight $\alpha \cdot c_{ij}^\beta$ based on *surplus* distance beyond the nearest facility |
 
-$$S_j = \sum_i x_{ij} \qquad \forall j$$
+The deterrence function uses a power-law decay ($\beta = -2$) on the extra distance $c_{ij} = \max(d_{ij} - \text{ClosestDist}_i,\; \epsilon)$, so clients are only penalised for travelling *further* than their nearest option.
 
+After running a Julia solver, GeoDMS reads back the open/closed status and computes:
+- `FacilityRemainsOpen`: boolean per facility
+- `Openness`: a potential-based accessibility surface on the 1 km grid
 
-Notes  
-- $y_j \cdot m_{ij}$ is non-zero only for a limited number of $j$ for each $i$ in low-demand areas, motivating a sparse representation.  
-- If for some $i$ all facilities with $y_j = 1$ have $t_{ij} > t_{max}$, add a ghost facility $g$ with $t_{ig} = t_{max}$ and $c_{ig}$ prohibitive.
+---
 
+## Julia solvers
+
+All solvers share the same data loading pattern:
+
+```julia
+od  = Arrow.Table(".../{country}_od.arrow")
+loc = Arrow.Table(".../{country}_i.arrow")
+fac = Arrow.Table(".../{country}_j.arrow")
+```
+
+And write results as:
+
+```julia
+Arrow.write(".../{country}_j_greedy.arrow", (id = facilities, open = open_vec))
+```
+
+where `open` is encoded as:
+- `0` = closed
+- `1` = open and $S_j \ge Q_{\min}$
+- `2` = open but $S_j < Q_{\min}$ (under-enrolled)
+
+### 1. Pure greedy heuristic (`greedy-nn.jl`)
+
+No LP or MIP solver required. Steps:
+
+1. Start with all facilities open (filtered by expected load from nearest-facility assignment).
+2. Run a **drop heuristic**: iteratively close the facility whose removal saves the most (penalty saving minus extra travel cost for displaced clients), using a precomputed second-best facility per client.
+3. Repeat until no improving closure exists.
+
+Supports a **grid search** over `min_students` and `λ_factor` to explore the sensitivity of the number of open facilities to these parameters:
+
+```
+julia greedy-nn.jl
+```
+
+Set `run_grid = true` for a grid search, `false` for a single run. Also supports a **quadratic travel cost** function $f(t) = 0.05 \cdot (t/60)^2 + 0.5 \cdot (t/60)$ in addition to the linear option.
+
+### 2. LP relaxation + greedy heuristic (`lp-greedy.jl`)
+
+1. Solve the **LP relaxation** of the facility location problem using HiGHS via JuMP.
+2. Classify facilities as: integer-open, integer-closed, or fractional.
+3. Start with all non-closed facilities open, then apply the drop heuristic **only to fractional facilities** (integer-open ones are kept fixed).
+4. Fix the resulting open/closed decisions and re-solve an **assignment LP** for optimal fractional flows.
+
+This tends to give tighter solutions than the pure greedy approach for larger instances.
+
+### 3. LP relaxation + greedy, no re-solve (`lp-greedy-nn.jl`)
+
+Same as `lp-greedy.jl` but skips the final assignment LP re-solve. Faster but assignment is from the greedy step only.
+
+### 4. MIP solver (`mip.jl`)
+
+1. Solve the LP relaxation.
+2. Fix variables that are already integer (within tolerance `tol = 1e-6`).
+3. Set remaining $x_j$ as binary and solve the **MIP** using HiGHS (1% optimality gap).
+
+Supports a `force = true` flag to fix all facilities open (useful for benchmarking travel costs with full network).
+
+```
+julia mip.jl
+```
+
+### Solver comparison
+
+| Script | Method | Speed | Solution quality |
+|---|---|---|---|
+| `greedy-nn.jl` | Greedy drop | Fast | Heuristic |
+| `lp-greedy-nn.jl` | LP + greedy drop | Medium | Better lower bound |
+| `lp-greedy.jl` | LP + greedy + re-solve | Medium | Best heuristic |
+| `mip.jl` | LP + MIP | Slow | Near-optimal (1% gap) |
+
+---
+
+## Policy options
+
+### 1. Guaranteed availability
+Each client $i$ must have at least one open facility $j$ with $t_{ij} \le t_{\text{set}}$.
+
+### 2. Zoned availability
+Availability is guaranteed only for clients within designated zones ($Z_i = 1$). For all such $i$, there must exist a provider $j$ with $t_{ij} \le t_{\text{zone}}$.
+
+### 3. No-promises rule
+Service providers may decline to serve sparsely populated areas. A provider $j$ may only open if it can supply at least $Q_{\min}$ demand within acceptable travel time. This corresponds to the penalty formulation used in the Julia solvers.
+
+> Notes 1 and 3 are special cases of 2 with $t_{\text{zone}} = \infty$ or $0$, respectively.
+
+---
+
+## Economies of scale
+
+Facility cost when open: $c_j := c_Q \cdot S_j$, but at least $c_0$.  
+Minimum optimal demand: $Q_{\text{opt}} := c_0 / c_Q$.
+
+After removing fixed provision costs, the **scale inefficiency costs** are:
+
+$$C_{\text{si}} = c_Q \cdot \max(Q_{\text{opt}} - S_j,\; 0)$$
+
+This is approximated in the objective by the $\lambda \cdot \text{deficit}_j$ penalty term.
+
+![Scale inefficiency illustration](https://github.com/user-attachments/assets/0999c3aa-0599-4c39-9e70-b6b654625b39)
+![Cost breakdown illustration](https://github.com/user-attachments/assets/a2a9b20f-bc83-4296-b2a5-dfe00514510f)
