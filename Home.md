@@ -1,5 +1,3 @@
-# NetworkModel_EU
-
 NetworkModel_EU is a spatial modelling framework for analysing school (and other service) accessibility across European countries. It combines network-based travel time computation with facility location optimisation to support policy questions around service coverage, scale efficiency, and school network restructuring.
 
 The model is developed by [Object Vision b.v.](https://www.objectvision.nl) as part of the CRISP-EU project for JRC.
