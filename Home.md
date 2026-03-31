@@ -12,5 +12,5 @@ The model is developed by [Object Vision b.v.](https://www.objectvision.nl) as p
 
 ## Pages
 
-- [[Service Allocation]] — Problem formulation, GeoDMS OD matrix generation, and the Julia solver scripts
+- [[Service Allocation procedure]] — Problem formulation, GeoDMS OD matrix generation, and the Julia solver scripts
 - [[Installation of Julia]] — How to install Julia and the required packages
