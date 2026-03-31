@@ -43,9 +43,9 @@ GeoDMS (Analyses.dms)
 
 Minimise total travel cost plus a scale-inefficiency penalty for under-enrolled facilities:
 
-$$\min \sum_{ij} t_{ij} \cdot Q_i \cdot y_{ij} + \lambda \sum_j \max(Q_{\min} - S_j,\; 0)$$
+$$\min \sum_{ij} c(t_{ij}) \cdot Q_i \cdot y_{ij} + \lambda \sum_j \max(Q_{\min} - S_j,\; 0)$$
 
-where $\lambda$ is a penalty weight (see [Parameters](#parameters) below).
+where $t_{ij}$ is in minutes and $\lambda$ is a penalty weight (see [Parameters](#parameters) below).
 
 ### Constraints
 
