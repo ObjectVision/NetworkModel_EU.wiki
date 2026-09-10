@@ -1,4 +1,6 @@
-# Service Allocation
+# Service Allocation (school-era procedure)
+
+> **Status, September 2026.** This page describes the *school* formulation and the solver scripts as they were in March 2026. On the `ServiceAccess` branch those scripts were refactored: `greedy-nn.jl`, `lp-greedy.jl`, `lp-greedy-nn.jl` and `mip.jl` no longer exist. Their formulation survives as `run_scenario` in `lp_run.jl` (hard coverage, `min_clients` deficit penalty, IPM), driven by `lp.jl` (LP + rounding, grid search over `min_clients` and `w`) and `greedy.jl` (drop heuristic); `min_students` is now `min_clients`. The current pharmacy work uses a different model — soft coverage, a λ-sweep and multistart rounding — described on [[Lambda sweep method]] and [[Pharmacy service access]]. The problem formulation, policy options and economies-of-scale sections below remain valid background.
 
 ## Overview
 
