@@ -66,6 +66,14 @@ that tangency is the λ-optimum. A steeper slope buys fewer, busier pharmacies. 
 tangencies, and their lower-left envelope is the Pareto frontier. The frontier itself needs no λ;
 λ only says which point on it a decision-maker would pick.
 
+**The sweep read along λ.** The frontier charts put λ on a secondary axis; the chart below puts it
+on the x-axis, with the two travel-cost bounds on the left and the facility count on the right, for
+the 41-area aggregate. The count collapses over two decades of λ while the bounds stay together;
+they separate only near S2. See [[Pharmacy results September 2026]] for the reading and the
+Netherlands version; `doc/lambda_axis_chart.py <REGION>` draws any area.
+
+![The sweep along λ, all 41 areas](images/lambda_axis_AGGREGATE.png)
+
 **Fractional `sum_y` is informative, not noise.** Three clients, three candidates, unit weights,
 λ = 2: any one facility costs 1+1+3+2 = 7, any two cost 1+1+1+4 = 7, but `y = (½,½,½)` with each
 client split over its two near pharmacies costs 3 + 3 = 6 < 7. The LP strictly beats the integer

@@ -56,6 +56,25 @@ columns are native units and need no λ; λ only prices them (placeholder €100
 
 ![Aggregated frontier, LOGISTIC](images/AGGREGATE_LOGISTIC.png)
 
+### The same sweep read along λ
+
+![The sweep along λ: travel-cost bounds and facility count, all 41 areas](images/lambda_axis_AGGREGATE.png)
+
+The frontier hides λ. Read along it instead — λ on a log axis, the two travel-cost bounds on the left
+(LP relaxation below, multistart integer solution above), the facility count on the right — and the
+sweep's dynamics show: the count collapses over two decades of λ (LINEAR: from ~433 000 below €100
+per location to ~43 000 at S1) while the travel bounds stay on top of each other, and they separate
+only near S2. The dotted lines are the baseline, so S2 is where travel crosses its baseline and S1
+where the count crosses its. The two count curves coincide by construction (`n_open = round(Σy*)`):
+the certified bound is on *total* cost, not on the count, so the informative gap is the one on the
+left axis. Under LOGISTIC the whole picture is compressed into λ ∈ [€10, €2 000] — the degeneracy of
+deck p64. Deck p65; the Netherlands version is p66:
+
+![The sweep along λ, Netherlands](images/lambda_axis_Netherlands.png)
+
+Under LINEAR the Netherlands bounds open only above ~€50 000 per location, beyond S2, so its S1/S2
+figures sit where lower and upper bound agree. Any area: `python doc/lambda_axis_chart.py <REGION>`.
+
 ## 3. Per country and per NUTS-1 — S1 and S2
 
 Gains read off the multistart frontier by interpolation between adjacent sweep points; λ is the
