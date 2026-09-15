@@ -60,6 +60,11 @@ grid. `LP_TIME_LIMIT` (1 h) turns a pathological point into a skipped point. `SO
 interior point + crossover — basis-distance-immune, useful on the very largest LINEAR regions at
 high λ, but it fails on soft-coverage LOGISTIC (the coefficient range is too wide).
 
+> *Editor's note (15 Sep 2026, against commit e25416b).* The upward extension (×2.5, plateau-detected) was
+> removed in commit f93aea1 (9 Jul 2026) because the top of the common grid was intractable; the grid now runs
+> from 1e-4 up to `SWEEP_WMAX` (default 5.0 LINEAR, 0.5 LOGISTIC) and the driver prints a hint to raise
+> `SWEEP_WMAX` if S1 is still not bracketed. See [[The lambda sweep and the Pareto frontier]].
+
 **How one λ picks one point.** We minimise `travel + λ·#open`; every solution with the same
 objective lies on a line of slope −λ. Slide the line down until it last touches the feasible set —
 that tangency is the λ-optimum. A steeper slope buys fewer, busier pharmacies. Many λ give many
@@ -118,6 +123,13 @@ dimensionless logistic cost with the mean minutes beside it — which need no λ
 sweep reaches each point prices them second. The *exported* S1/S2 location files snap to the
 nearest swept grid point; in five areas (FRC, FRH, FRJ, FRK, SE2) both scenarios snap to the same
 point. The interpolated tables are unaffected; an exact fixed-count solve is the planned refinement.
+
+> *Editor's note (15 Sep 2026, against commit e25416b).* Since commits 29fcf7f and e25416b (10 Sep 2026,
+> issue #52) the driver pins S1 and S2 by bisection inside the sweep the moment their bracket closes
+> (`REFINE_TOL` 0.2 % or one facility, `REFINE_ITERS` 8), so the exported rows sit at the target rather than
+> on the coarse grid; the five-area coincidence above describes the pre-#52 snap. The three S1/S2
+> definitions in circulation (snapped, chord-interpolated, pinned) and which artefact uses which are
+> tabulated on [[Scenarios S1 S2 S3]].
 
 ## 5. Scope rules — what the model deliberately excludes
 

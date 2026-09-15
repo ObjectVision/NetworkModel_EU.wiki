@@ -153,6 +153,12 @@ Grey dashed = LP lower bound, blue = multistart upper bound, amber = log₁₀ �
 ★ today, ◆ S1, ■ S2. Netherlands LINEAR: 1 615 cells today, 3.48 min mean travel; S1 at 1 334 open
 (w = 0.300), S2 at 1 180 open (w = 0.341), both at +0 % over the bound.
 
+> *Editor's note (15 Sep 2026).* "S1 at 1 334 open" is the *snapped* sweep row nearest today's count
+> (`doc/deck_data.json`, `scen.S1`, w = 0.3), the row the exported files and chart markers use — not the
+> S1 of the table in §3, which is chord-interpolated at today's 1 615 cells (S1 bracket: w = 0.2 with
+> 1 900 cells … w = 0.3 with 1 334). S2 at w = 0.34087 is a bisection point. Which artefact uses which
+> definition: [[Scenarios S1 S2 S3]].
+
 ![ITF Sud, LINEAR](images/ITF_LINEAR.png)
 
 ITF, the area with the most to gain: the frontier lies far below the baseline star.
